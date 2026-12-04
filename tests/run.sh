@@ -78,9 +78,12 @@ if command -v zsh >/dev/null 2>&1; then
             HOME="$1" script -qc 'zsh -i -c exit' /dev/null </dev/null 2>&1
         else
             HOME="$1" script -q /dev/null zsh -i -c exit </dev/null 2>&1
-        fi | tr -d '\r' | sed '/^[[:space:]]*$/d'
+        fi | tr -d '\r' | sed 's/\^D//g; /^[[:space:]]*$/d'
     }
-    base_home="$(mktemp -d)"; : >"$base_home/.zshrc"
+    # El compinit global de Ubuntu pregunta por directorios "inseguros" del
+    # runner y su salida se mezcla con la de script(1): fuera de la prueba.
+    printf 'skip_global_compinit=1\n' >>"$HOME/.zshenv"
+    base_home="$(mktemp -d)"; : >"$base_home/.zshrc"; cp "$HOME/.zshenv" "$base_home/"
     zbase="$(zsh_boot "$base_home")"
     zout="$(zsh_boot "$HOME")"
     [ "$zout" = "$zbase" ] && zout=""
