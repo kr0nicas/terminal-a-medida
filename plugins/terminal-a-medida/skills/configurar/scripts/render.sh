@@ -123,8 +123,11 @@ fi
 unset _tam_fd
 EOF
         fi
+        # Los atajos de fzf necesitan el editor de línea: sin terminal (zsh -i -c
+        # desde un script, un CI) solo producirían errores.
+        if [ "$sh" = "zsh" ]; then guard='[[ -o zle ]]'; else guard='[[ $- == *i* ]]'; fi
         cat <<EOF
-if command -v fzf >/dev/null 2>&1; then
+if command -v fzf >/dev/null 2>&1 && $guard; then
   # fzf >= 0.48 trae la integración dentro del binario; versiones anteriores
   # (Ubuntu 24.04 trae 0.44) la instalan como archivos sueltos del paquete.
   if _tam_fzf="\$(fzf --$sh 2>/dev/null)"; then
