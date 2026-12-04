@@ -69,7 +69,9 @@ second="$("$B" "$S/apply.sh" "$out" --yes)"
 case "$second" in *"Nada que cambiar"*) t_ok "la segunda ejecución no cambia nada" ;; *) t_fail "la segunda ejecución no cambia nada" ;; esac
 check "y no deja un respaldo vacío" "[ \"\$(ls '$HOME/.local/state/terminal-a-medida/backups' | wc -l | tr -d ' ')\" = 1 ]"
 if command -v zsh >/dev/null 2>&1; then
-    check "zsh interactiva arranca sin errores" "[ -z \"\$(zsh -i -c exit 2>&1 </dev/null)\" ]"
+    zout="$(zsh -i -c exit 2>&1 </dev/null)"
+    if [ -z "$zout" ]; then t_ok "zsh interactiva arranca sin errores"
+    else t_fail "zsh interactiva arranca sin errores"; printf '%s\n' "$zout" | sed 's/^/        /'; fi
 fi
 
 echo "4. symlinks: un .zshrc enlazado a tu repo de dotfiles sigue enlazado"
