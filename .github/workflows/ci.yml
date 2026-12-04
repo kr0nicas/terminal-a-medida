@@ -1,0 +1,26 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shells y herramientas (Ubuntu)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y zsh fish shellcheck fzf bat fd-find
+      - name: Shells y herramientas (macOS)
+        if: runner.os == 'macOS'
+        run: brew install fish shellcheck fzf bat
+      - name: shellcheck
+        run: shellcheck -S warning plugins/terminal-a-medida/skills/configurar/scripts/*.sh tests/run.sh
+      # En macOS esto corre con el bash 3.2 del sistema: es la prueba de compatibilidad.
+      - name: Pruebas de extremo a extremo
+        run: BASH_BIN=/bin/bash /bin/bash tests/run.sh

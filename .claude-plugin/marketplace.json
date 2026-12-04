@@ -1,0 +1,15 @@
+{
+  "name": "terminal-a-medida",
+  "description": "Una skill de Claude Code que pregunta cómo quieres tu terminal y configura solo eso",
+  "owner": {
+    "name": "Jorge Ochoa",
+    "url": "https://ochoajorge.me"
+  },
+  "plugins": [
+    {
+      "name": "terminal-a-medida",
+      "source": "./plugins/terminal-a-medida",
+      "description": "Pregunta shell, prompt, tema y herramientas; respalda lo que tienes, genera solo lo elegido y lo verifica"
+    }
+  ]
+}

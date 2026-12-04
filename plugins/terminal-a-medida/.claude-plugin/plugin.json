@@ -1,0 +1,13 @@
+{
+  "name": "terminal-a-medida",
+  "version": "0.1.0",
+  "description": "Configura tu terminal preguntando primero: shell, prompt, tema y herramientas. Respaldo previo, simulacro y verificación.",
+  "author": {
+    "name": "Jorge Ochoa",
+    "url": "https://ochoajorge.me"
+  },
+  "homepage": "https://github.com/kr0nicas/terminal-a-medida",
+  "repository": "https://github.com/kr0nicas/terminal-a-medida",
+  "license": "MIT",
+  "keywords": ["terminal", "dotfiles", "zsh", "starship", "fzf", "tmux"]
+}
