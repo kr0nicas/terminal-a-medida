@@ -70,13 +70,20 @@ case "$second" in *"Nada que cambiar"*) t_ok "la segunda ejecución no cambia na
 check "y no deja un respaldo vacío" "[ \"\$(ls '$HOME/.local/state/terminal-a-medida/backups' | wc -l | tr -d ' ')\" = 1 ]"
 if command -v zsh >/dev/null 2>&1; then
     # Con una pseudo-terminal, como al abrir una pestaña de verdad. La sintaxis
-    # de script(1) cambia entre util-linux y BSD/macOS.
-    if script -qc true /dev/null >/dev/null 2>&1; then
-        zout="$(script -qc 'zsh -i -c exit' /dev/null </dev/null 2>&1 | tr -d '\r')"
-    else
-        zout="$(script -q /dev/null zsh -i -c exit </dev/null 2>&1 | tr -d '\r')"
-    fi
-    zout="$(printf '%s' "$zout" | sed '/^[[:space:]]*$/d')"
+    # de script(1) cambia entre util-linux y BSD/macOS. Se compara contra un
+    # arranque con un .zshrc vacío: lo que imprima el sistema (el compinit
+    # global de Ubuntu, el ^D de macOS) aparece en los dos y no cuenta.
+    zsh_boot() { # home
+        if script -qc true /dev/null >/dev/null 2>&1; then
+            HOME="$1" script -qc 'zsh -i -c exit' /dev/null </dev/null 2>&1
+        else
+            HOME="$1" script -q /dev/null zsh -i -c exit </dev/null 2>&1
+        fi | tr -d '\r' | sed '/^[[:space:]]*$/d'
+    }
+    base_home="$(mktemp -d)"; : >"$base_home/.zshrc"
+    zbase="$(zsh_boot "$base_home")"
+    zout="$(zsh_boot "$HOME")"
+    [ "$zout" = "$zbase" ] && zout=""
     if [ -z "$zout" ]; then t_ok "zsh interactiva arranca sin errores"
     else t_fail "zsh interactiva arranca sin errores"; printf '%s\n' "$zout" | sed 's/^/        /'; fi
 fi
